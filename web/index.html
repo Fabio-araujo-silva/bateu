@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111412">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Placar de buraco para 2 ou 4 jogadores, com barras grandes e bonequinhos 3D comemorando.">
+  <title>Bateu! · placar de buraco</title>
+  <link rel="icon" href="icone.svg" type="image/svg+xml">
+  <link rel="preload" href="vendor/roboto-flex.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="modulepreload" href="vendor/three.core.js">
+  <link rel="modulepreload" href="vendor/three.module.js">
+  <link rel="stylesheet" href="estilo.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body data-tela="inicio">
+  <canvas id="palco" aria-hidden="true"></canvas>
+
+  <main id="ui">
+    <!-- ============ INÍCIO ============ -->
+    <section class="tela com-palco" id="tela-inicio">
+      <header class="app-bar">
+        <div class="titulos"><h1 class="t-title-large">Bateu!</h1><p class="t-body-medium sutil">placar de buraco</p></div>
+      </header>
+      <div class="palco-area" aria-hidden="true"></div>
+      <div class="painel">
+        <button class="fab fab-grande" data-acao="novo"><i data-ic="add"></i><span>Novo jogo</span></button>
+        <div id="inicio-andamento-bloco">
+          <h2 class="t-title-small secao">Em andamento</h2>
+          <ul class="lista-cartoes" id="inicio-andamento"></ul>
+        </div>
+        <ul class="lista" role="list">
+          <li><button class="item" data-acao="jogadores"><span class="item-icone"><i data-ic="group"></i></span>
+            <span class="item-texto"><span class="t-body-large">Jogadores</span><span class="t-body-medium sutil" id="qtd-jogadores"></span></span><i data-ic="chevron"></i></button></li>
+          <li><button class="item" data-acao="historico"><span class="item-icone"><i data-ic="history"></i></span>
+            <span class="item-texto"><span class="t-body-large">Jogos passados</span><span class="t-body-medium sutil" id="qtd-historico"></span></span><i data-ic="chevron"></i></button></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ JOGADORES ============ -->
+    <section class="tela com-palco" id="tela-jogadores" hidden>
+      <header class="app-bar">
+        <button class="icon-btn" data-acao="voltar" aria-label="Voltar"><i data-ic="back"></i></button>
+        <h2 class="t-title-large">Jogadores</h2>
+      </header>
+      <div class="palco-area" aria-hidden="true"></div>
+      <div class="painel">
+        <ul class="lista" id="lista-jogadores" role="list"></ul>
+        <p class="vazio t-body-medium" id="jogadores-vazio">Ninguém cadastrado ainda. Crie o primeiro boneco.</p>
+        <button class="fab fab-canto" data-acao="novo-jogador"><i data-ic="person_add"></i><span>Novo jogador</span></button>
+      </div>
+    </section>
+
+    <!-- ============ EDITOR ============ -->
+    <section class="tela com-palco" id="tela-editor" hidden>
+      <header class="app-bar">
+        <button class="icon-btn" data-acao="voltar" aria-label="Voltar"><i data-ic="back"></i></button>
+        <h2 class="t-title-large" id="ed-titulo">Novo jogador</h2>
+      </header>
+      <div class="palco-area" aria-hidden="true"></div>
+      <div class="painel">
+        <label class="campo">
+          <span class="campo-rotulo">Nome</span>
+          <input id="ed-nome" maxlength="16" autocomplete="off" enterkeyhint="done">
+        </label>
+        <div class="grupo"><h3 class="t-title-small">Camisa</h3><div class="amostras" id="ed-camisa"></div></div>
+        <div class="grupo"><h3 class="t-title-small">Pele</h3><div class="amostras" id="ed-pele"></div></div>
+        <div class="grupo"><h3 class="t-title-small">Cabelo</h3><div class="chips" id="ed-cabelo"></div></div>
+        <div class="grupo"><h3 class="t-title-small">Cor do cabelo</h3><div class="amostras" id="ed-cor-cabelo"></div></div>
+        <div class="acoes">
+          <button class="btn btn-text" id="ed-sortear"><i data-ic="shuffle"></i>Sortear</button>
+          <span class="espaco"></span>
+          <button class="btn btn-outlined erro" id="ed-excluir"><i data-ic="delete"></i>Excluir</button>
+          <button class="btn btn-filled" id="ed-salvar"><i data-ic="check"></i>Salvar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ NOVO JOGO ============ -->
+    <section class="tela com-palco" id="tela-novo" hidden>
+      <header class="app-bar">
+        <button class="icon-btn" data-acao="voltar" aria-label="Voltar"><i data-ic="back"></i></button>
+        <h2 class="t-title-large">Novo jogo</h2>
+      </header>
+      <div class="palco-area" aria-hidden="true"></div>
+      <div class="painel">
+        <div class="segmentado" id="nv-modo" role="radiogroup" aria-label="Quantos jogadores">
+          <button data-modo="2" role="radio"><i data-ic="check"></i>2 jogadores</button>
+          <button data-modo="4" role="radio"><i data-ic="check"></i>4 em duplas</button>
+        </div>
+        <div class="lados-setup">
+          <div class="lado-setup" data-lado="0">
+            <div class="titulo-lado"><span class="pinta"></span><span class="t-title-medium rotulo-lado">Dupla 1</span></div>
+            <div class="vagas"></div>
+            <div class="cores-lado"></div>
+          </div>
+          <div class="lado-setup" data-lado="1">
+            <div class="titulo-lado"><span class="pinta"></span><span class="t-title-medium rotulo-lado">Dupla 2</span></div>
+            <div class="vagas"></div>
+            <div class="cores-lado"></div>
+          </div>
+        </div>
+        <div class="grupo">
+          <h3 class="t-title-small">Quem está jogando</h3>
+          <p class="t-body-small sutil" id="nv-dica">Toque num nome pra pôr na vaga marcada. A turma fica salva neste aparelho.</p>
+          <div class="chips" id="nv-elenco"></div>
+          <form class="campo com-acao" id="nv-rapido">
+            <span class="campo-rotulo">Adicionar alguém novo</span>
+            <input id="nv-nome" maxlength="16" autocomplete="off" enterkeyhint="done">
+            <button class="icon-btn" type="submit" aria-label="Adicionar"><i data-ic="add"></i></button>
+          </form>
+        </div>
+        <div class="grupo">
+          <h3 class="t-title-small">Meta</h3>
+          <div class="chips" id="nv-meta"></div>
+        </div>
+        <button class="btn btn-filled btn-grande" id="nv-comecar"><i data-ic="play"></i>Começar</button>
+      </div>
+    </section>
+
+    <!-- ============ PLACAR ============ -->
+    <section class="tela" id="tela-placar" hidden>
+      <header class="app-bar">
+        <button class="icon-btn" data-acao="sair-placar" aria-label="Sair (o jogo fica salvo)"><i data-ic="back"></i></button>
+        <button class="chip chip-assist" id="pl-meta" title="Mudar a meta"><i data-ic="flag"></i>Meta <b id="pl-meta-num">3.000</b></button>
+        <span class="espaco"></span>
+        <button class="icon-btn" id="pl-desfazer" aria-label="Desfazer o último lançamento"><i data-ic="undo"></i></button>
+        <button class="icon-btn com-selo" id="pl-lista" aria-label="Lançamentos"><i data-ic="list"></i><span class="selo" id="pl-qtd">0</span></button>
+        <button class="icon-btn" id="pl-som" aria-label="Som"><i data-ic="volume"></i></button>
+      </header>
+      <div class="arena" id="arena"></div>
+      <aside class="folha" id="gaveta" hidden>
+        <header class="folha-topo"><h2 class="t-title-large">Lançamentos</h2>
+          <button class="icon-btn" id="gaveta-fechar" aria-label="Fechar"><i data-ic="close"></i></button></header>
+        <ol class="lista" id="lista-lancamentos"></ol>
+        <p class="vazio t-body-medium" id="lancamentos-vazio">Nenhum ponto lançado ainda.</p>
+      </aside>
+    </section>
+
+    <!-- ============ HISTÓRICO ============ -->
+    <section class="tela com-palco" id="tela-historico" hidden>
+      <header class="app-bar">
+        <button class="icon-btn" data-acao="voltar" aria-label="Voltar"><i data-ic="back"></i></button>
+        <h2 class="t-title-large">Jogos passados</h2>
+      </header>
+      <div class="palco-area" aria-hidden="true"></div>
+      <div class="painel">
+        <ul class="lista-cartoes" id="lista-historico"></ul>
+        <p class="vazio t-body-medium" id="historico-vazio">Quando alguém bater, o jogo aparece aqui.</p>
+        <div class="acoes centro">
+          <button class="btn btn-text" id="bk-exportar"><i data-ic="download"></i>Guardar backup</button>
+          <label class="btn btn-text"><i data-ic="upload"></i>Abrir backup<input type="file" id="bk-importar" accept="application/json,.json" hidden></label>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ DETALHE ============ -->
+    <section class="tela com-palco" id="tela-detalhe" hidden>
+      <header class="app-bar">
+        <button class="icon-btn" data-acao="voltar" aria-label="Voltar"><i data-ic="back"></i></button>
+        <h2 class="t-title-large">Como foi</h2>
+      </header>
+      <div class="palco-area" aria-hidden="true"></div>
+      <div class="painel" id="detalhe"></div>
+    </section>
+  </main>
+
+  <!-- ============ VITÓRIA ============ -->
+  <div class="vitoria" id="vitoria" hidden>
+    <div class="vit-topo">
+      <div class="vit-titulo" id="vit-titulo" aria-label="Bateu!"></div>
+      <div class="vit-nomes t-headline-small" id="vit-nomes"></div>
+    </div>
+    <div class="vit-base">
+      <div class="vit-placar" id="vit-placar"></div>
+      <div class="vit-info t-body-medium sutil" id="vit-info"></div>
+      <div class="acoes">
+        <button class="btn btn-text" id="vit-engano"><i data-ic="undo"></i>Foi engano</button>
+        <span class="espaco"></span>
+        <button class="btn btn-tonal" id="vit-inicio"><i data-ic="home"></i>Início</button>
+        <button class="btn btn-filled" id="vit-revanche"><i data-ic="replay"></i>Revanche</button>
+      </div>
+    </div>
+  </div>
+
+  <dialog id="dialogo" class="dialogo">
+    <form method="dialog">
+      <h3 class="t-headline-small" id="dlg-titulo"></h3>
+      <div class="t-body-medium sutil" id="dlg-corpo"></div>
+      <div class="acoes" id="dlg-botoes"></div>
+    </form>
+  </dialog>
+
+  <div class="snackbar t-body-medium" id="aviso" role="status" aria-live="polite"></div>
+  <div class="medidor" id="medidor" hidden></div>
+</body>
+</html>
